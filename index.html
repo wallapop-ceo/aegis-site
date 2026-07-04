@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aegis Client — Игровой клиент нового поколения</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root{
+    --neon-cyan: #37f0ff;
+    --neon-violet: #a855f7;
+    --space-black: #05050c;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    background-color: var(--space-black);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: #fff;
+    overflow-x: hidden;
+  }
+
+  /* Stars */
+  #stars, #stars2, #stars3 {
+    position: fixed; top:0; left:0; width:100%; height:100%;
+    background: transparent; z-index: -3;
+  }
+
+  .nebula {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    z-index: -2;
+    opacity: 0.55;
+    pointer-events: none;
+  }
+
+  .glass {
+    background: rgba(255,255,255,0.06);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+
+  .glass-dark {
+    background: rgba(5,5,15,0.55);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .neon-text {
+    background: linear-gradient(90deg, var(--neon-cyan), var(--neon-violet) 60%, #ff7ae0);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .btn-primary {
+    transition: all 0.35s ease;
+    box-shadow: 0 0 0px rgba(55,240,255,0);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 0 25px rgba(55,240,255,0.55), 0 0 60px rgba(168,85,247,0.35);
+    border-color: rgba(55,240,255,0.6);
+  }
+
+  .btn-secondary {
+    transition: all 0.35s ease;
+  }
+  .btn-secondary:hover {
+    transform: translateY(-2px) scale(1.03);
+    background: rgba(255,255,255,0.12);
+    border-color: rgba(255,255,255,0.3);
+  }
+
+  .feature-card {
+    transition: all 0.4s cubic-bezier(.2,.8,.2,1);
+  }
+  .feature-card:hover {
+    transform: translateY(-6px) scale(1.02);
+    box-shadow: 0 10px 40px rgba(168,85,247,0.25), 0 0 30px rgba(55,240,255,0.15);
+    border-color: rgba(55,240,255,0.35);
+  }
+
+  .footer-cta {
+    transition: all 0.4s ease;
+  }
+  .footer-cta:hover {
+    transform: scale(1.02);
+    box-shadow: 0 0 50px rgba(55,240,255,0.4), 0 0 100px rgba(168,85,247,0.3);
+    border-color: rgba(55,240,255,0.5);
+  }
+
+  #navbar {
+    transition: background 0.4s ease, box-shadow 0.4s ease, padding 0.4s ease;
+  }
+  #navbar.scrolled {
+    background: rgba(5,5,15,0.75);
+    box-shadow: 0 4px 30px rgba(0,0,0,0.4);
+  }
+
+  .star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle 4s ease-in-out infinite;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; }
+    50% { opacity: 1; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .star { animation: none; opacity: 0.6; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body class="min-h-screen relative">
+
+  <!-- Nebula blur backgrounds -->
+  <div class="nebula" style="width:700px;height:700px;background:#6d28d9;top:-200px;left:-150px;"></div>
+  <div class="nebula" style="width:600px;height:600px;background:#1d4ed8;top:20%;right:-200px;"></div>
+  <div class="nebula" style="width:500px;height:500px;background:#0ea5e9;bottom:-150px;left:10%;"></div>
+  <div class="nebula" style="width:450px;height:450px;background:#a855f7;bottom:10%;right:5%;"></div>
+
+  <!-- Stars container -->
+  <div id="starfield" class="fixed inset-0 -z-10 pointer-events-none"></div>
+
+  <!-- Header -->
+  <header id="navbar" class="fixed top-0 left-0 w-full z-50">
+    <nav class="max-w-6xl mx-auto mt-4 mx-4 md:mx-auto glass rounded-2xl px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2L4 5V11C4 16 7.5 20 12 22C16.5 20 20 16 20 11V5L12 2Z" stroke="url(#grad1)" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M9 12L11 14L15.5 9" stroke="url(#grad1)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <defs>
+            <linearGradient id="grad1" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#37f0ff"/>
+              <stop offset="1" stop-color="#a855f7"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <span class="text-lg font-bold tracking-wide">AEGIS <span class="neon-text">CLIENT</span></span>
+      </div>
+      <div class="hidden md:flex items-center gap-8 text-sm text-white/80">
+        <a href="#features" class="hover:text-white transition-colors">Features</a>
+        <a href="#about" class="hover:text-white transition-colors">About</a>
+        <a href="https://t.me/AegisClient2" target="_blank" class="hover:text-white transition-colors">Telegram</a>
+      </div>
+      <a href="https://t.me/AegisClient2" target="_blank" class="btn-primary glass rounded-full px-5 py-2 text-sm font-semibold border border-cyan-300/30">
+        Скачать
+      </a>
+    </nav>
+  </header>
+
+  <!-- Hero -->
+  <section class="relative min-h-screen flex items-center justify-center px-6 pt-32 pb-20">
+    <div class="max-w-4xl mx-auto text-center">
+      <div class="inline-block mb-6 px-4 py-1 rounded-full glass text-xs tracking-widest text-cyan-200/90 uppercase">
+        Следующее поколение игрового опыта
+      </div>
+      <h1 class="text-5xl md:text-7xl font-extrabold leading-tight mb-6">
+        Играй быстрее.<br>
+        <span class="neon-text">Играй чище.</span>
+      </h1>
+      <p class="text-lg md:text-xl text-white/70 max-w-2xl mx-auto mb-10">
+        Aegis Client - Оптимизированный лаунчер для тех, кто ценит:
+стабильный высокий FPS, таймеры рун, нулевые фризы и статистику прямо в приложении.
+      </p>
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+        <a href="https://t.me/AegisClient2" target="_blank" class="btn-primary glass rounded-2xl px-8 py-4 font-semibold text-lg border border-cyan-300/30 w-full sm:w-auto">
+          ⬇ Скачать Aegis Client
+        </a>
+        <a href="#features" class="btn-secondary glass rounded-2xl px-8 py-4 font-semibold text-lg border border-white/15 w-full sm:w-auto">
+          Подробнее
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section id="features" class="relative px-6 py-24">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-16">
+        <h2 class="text-3xl md:text-5xl font-bold mb-4">Возможности <span class="neon-text">клиента</span></h2>
+        <p class="text-white/60 max-w-xl mx-auto">Каждый модуль Aegis Client создан для того, чтобы дать тебе преимущество в скорости, комфорте и контроле над игрой.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <div class="feature-card glass rounded-3xl p-8">
+          <div class="w-14 h-14 rounded-2xl glass flex items-center justify-center text-2xl mb-5 border border-cyan-300/20">⚡</div>
+          <h3 class="text-xl font-bold mb-2">Оптимизация и высокий FPS</h3>
+          <p class="text-white/60 leading-relaxed">Глубокая переработка рендер-пайплайна убирает лишнюю нагрузку на систему - плавный геймплей без фризов и просадок даже на слабом железе.</p>
+        </div>
+
+        <div class="feature-card glass rounded-3xl p-8">
+          <div class="w-14 h-14 rounded-2xl glass flex items-center justify-center text-2xl mb-5 border border-violet-300/20">🎨</div>
+          <h3 class="text-xl font-bold mb-2">Статистика</h3>
+          <p class="text-white/60 leading-relaxed">Смотри статистику из OpenDota прямо в лаунчере!</p>
+        </div>
+
+        <div class="feature-card glass rounded-3xl p-8">
+          <div class="w-14 h-14 rounded-2xl glass flex items-center justify-center text-2xl mb-5 border border-cyan-300/20">🛡️</div>
+          <h3 class="text-xl font-bold mb-2">Защищённое соединение</h3>
+          <p class="text-white/60 leading-relaxed">Проверка целостности клиента и шифрованное соединение с серверами обновлений - твои данные и аккаунт остаются в безопасности.</p>
+        </div>
+
+        <div class="feature-card glass rounded-3xl p-8">
+          <div class="w-14 h-14 rounded-2xl glass flex items-center justify-center text-2xl mb-5 border border-violet-300/20">🖥️</div>
+          <h3 class="text-xl font-bold mb-2">Внутриигровой оверлей-помощник</h3>
+          <p class="text-white/60 leading-relaxed">Оверлей-помощник - Таймер баунти руны, виздом руны и нейтральных кемпов - прямо в игре!.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section id="about" class="relative px-6 py-16">
+    <div class="max-w-4xl mx-auto glass rounded-3xl p-10 text-center">
+      <h2 class="text-2xl md:text-3xl font-bold mb-4">О проекте</h2>
+      <p class="text-white/60 leading-relaxed">
+        Aegis Client разрабатывается 1 человеком, который увлечен производительностью
+        и качеством игрового опыта. Я верю, что каждый игрок заслуживает плавный, стабильный
+        и красивый интерфейс - без компромиссов.
+      </p>
+    </div>
+  </section>
+
+  <!-- Footer CTA -->
+  <footer class="relative px-6 pb-16 pt-10">
+    <div class="max-w-4xl mx-auto">
+      <a href="https://t.me/AegisClient2" target="_blank"
+         class="footer-cta glass-dark rounded-3xl px-8 py-10 flex flex-col items-center text-center gap-4 border border-white/10">
+        <svg width="48" height="48" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="120" cy="120" r="120" fill="url(#tgGrad)"/>
+          <path d="M180 72L156 178c-2 8-7 10-14 6l-38-28-18 17c-2 2-4 4-8 4l3-40 73-66c3-3-1-4-5-2l-90 57-39-12c-8-3-8-8 2-12l153-59c7-2 13 2 11 12z" fill="white"/>
+          <defs>
+            <linearGradient id="tgGrad" x1="0" y1="0" x2="240" y2="240" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#37f0ff"/>
+              <stop offset="1" stop-color="#a855f7"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <h3 class="text-2xl md:text-3xl font-bold">Присоединяйся к нашему Telegram</h3>
+        <p class="text-white/60">Новости, обновления и поддержка сообщества Aegis Client</p>
+      </a>
+
+      <p class="text-center text-white/30 text-sm mt-10">
+        © 2026 Aegis Client. Все права защищены.
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    // Navbar background on scroll
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 20) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    });
+
+    // Generate twinkling stars
+    const starfield = document.getElementById('starfield');
+    const starCount = window.innerWidth < 768 ? 60 : 120;
+    const fragment = document.createDocumentFragment();
+    for (let i = 0; i < starCount; i++) {
+      const star = document.createElement('div');
+      star.className = 'star';
+      const size = Math.random() * 2 + 1;
+      star.style.width = size + 'px';
+      star.style.height = size + 'px';
+      star.style.top = Math.random() * 100 + '%';
+      star.style.left = Math.random() * 100 + '%';
+      star.style.animationDelay = (Math.random() * 4) + 's';
+      star.style.animationDuration = (Math.random() * 3 + 3) + 's';
+      fragment.appendChild(star);
+    }
+    starfield.appendChild(fragment);
+
+    // Smooth anchor scroll
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>
